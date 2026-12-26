@@ -5,7 +5,7 @@ class OrdersController < ApplicationController
   before_action :prevent_sold_out_action, only: [:index, :create]
   def index
     @purchase_address = PurchaseAddress.new
-    gon.public_key = ENV["PAYJP_PUBLIC_KEY"]
+    gon.public_key = ENV['PAYJP_PUBLIC_KEY']
   end
 
   def create
@@ -15,7 +15,7 @@ class OrdersController < ApplicationController
       @purchase_address.save
       redirect_to root_path
     else
-      gon.public_key = ENV["PAYJP_PUBLIC_KEY"]
+      gon.public_key = ENV['PAYJP_PUBLIC_KEY']
       render :index, status: :unprocessable_entity
     end
   end
@@ -33,9 +33,9 @@ class OrdersController < ApplicationController
   end
 
   def purchase_address_params
-    params.require(:purchase_address).permit(:postal_code, :prefecture_id, :city, :address_line1, :address_line2, :phone_number).merge(
-      user_id: current_user.id, item_id: @item.id, token: params[:token]
-    )
+    params.require(:purchase_address)
+          .permit(:postal_code, :prefecture_id, :city, :address_line1, :address_line2, :phone_number)
+          .merge(user_id: current_user.id, item_id: @item.id, token: params[:token])
   end
 
   def prevent_sold_out_action
@@ -45,7 +45,7 @@ class OrdersController < ApplicationController
   end
 
   def pay_item
-    Payjp.api_key = ENV["PAYJP_SECRET_KEY"]
+    Payjp.api_key = ENV['PAYJP_SECRET_KEY']
     Payjp::Charge.create(
       amount: @item.price,
       card: @purchase_address.token,
