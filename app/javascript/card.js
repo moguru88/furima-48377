@@ -1,6 +1,8 @@
 const pay = () => {
-  if (!document.getElementById("charge-form")) return;
-  
+  const form = document.getElementById("charge-form");
+  if (!form || form.dataset.payInitialized) return;
+  form.dataset.payInitialized = "true";
+
   const publicKey = gon.public_key
   const payjp = Payjp(publicKey) // PAY.JPテスト公開鍵
   const elements = payjp.elements();
@@ -12,22 +14,31 @@ const pay = () => {
   expiryElement.mount('#expiry-form');
   cvcElement.mount('#cvc-form');
 
-  const form = document.getElementById('charge-form')
+  let submitting = false;
+
   form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    if (submitting) return;
+    submitting = true;
+
+    form.querySelectorAll('input[name="token"]').forEach(input => input.remove());
+
     payjp.createToken(numberElement).then(function (response) {
-      if (response.error) {
-      } else {
+      if (!response.error) {
         const token = response.id;
-        const renderDom = document.getElementById("charge-form");
-        const tokenObj = `<input value=${token} name='token' type="hidden">`;
-        renderDom.insertAdjacentHTML("beforeend", tokenObj);
+        const tokenObj = `<input value="${token}" name="token" type="hidden">`;
+        form.insertAdjacentHTML("beforeend", tokenObj);
       }
+
       numberElement.clear();
       expiryElement.clear();
       cvcElement.clear();
-      document.getElementById("charge-form").submit();
+      form.submit();
+    }).catch(() => {
+      submitting = false;
+      alert("決済情報の処理に失敗しました。");
     });
-    e.preventDefault();
   });
 };
 
