@@ -2,6 +2,7 @@ class ItemsController < ApplicationController
   before_action :authenticate_user!, only: [:new, :create, :edit, :update, :destroy]
   before_action :set_item, only: [:show, :edit, :update, :destroy]
   before_action :ensure_correct_user, only: [:edit, :update, :destroy]
+  before_action :prevent_sold_out_action, only: [:edit, :update, :destroy]
 
   def index
     @items = Item.order(created_at: :desc)
@@ -61,6 +62,12 @@ class ItemsController < ApplicationController
 
   def ensure_correct_user
     return if current_user.id == @item.user_id
+
+    redirect_to root_path
+  end
+
+  def prevent_sold_out_action
+    return unless @item.sold_out?
 
     redirect_to root_path
   end

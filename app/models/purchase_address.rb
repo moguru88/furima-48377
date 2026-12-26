@@ -2,7 +2,7 @@ class PurchaseAddress
   include ActiveModel::Model
   attr_accessor :user_id, :item_id, :postal_code,
                 :prefecture_id, :city, :address_line1,
-                :address_line2, :phone_number
+                :address_line2, :phone_number, :token
 
   with_options presence: true do
     validates :user_id
@@ -11,6 +11,7 @@ class PurchaseAddress
     validates :city
     validates :address_line1
     validates :phone_number, format: { with: /\A[0-9]{10,11}\z/ }
+    validates :token
   end
 
   validates :prefecture_id, presence: true,
