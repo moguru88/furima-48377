@@ -12,10 +12,8 @@ class PurchaseAddress
     validates :address_line1
     validates :phone_number, format: { with: /\A[0-9]{10,11}\z/ }
     validates :token
+    validates :prefecture_id, numericality: { only_integer: true, other_than: 1 }
   end
-
-  validates :prefecture_id, presence: true,
-                            numericality: { only_integer: true, other_than: 1 }
 
   def save
     purchase = Purchase.create(user_id: user_id, item_id: item_id)
